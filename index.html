@@ -342,14 +342,6 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
     </div>
   </div>
 
-  <div class="card">
-    <div class="ztitle" style="margin-bottom: 8px;">Günlük Hedef</div>
-    <div class="setting-row" style="border: none; padding-top: 0;">
-      <input class="field" id="dailyGoal" type="number" min="1" max="100000" value="300" style="width: 100px; margin: 0; padding: 8px;">
-      <button class="primary" id="saveGoal" style="padding: 8px 16px;">Kaydet</button>
-    </div>
-  </div>
-
 <div class="card">
   <div class="ztitle" style="margin-bottom: 8px;">Günlük Hatırlatıcı</div>
   <div class="setting-row">
@@ -376,7 +368,7 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 
   <div class="card">
     <div class="ztitle">Hakkında</div>
-    <div class="smallmuted">Versiyon: 1.7.0 (Web)</div>
+    <div class="smallmuted">Versiyon: <span id="appVersion">1.1.0</span> (Web)</div>
     <div class="smallmuted">Reklamsız, ücretsiz, veri toplamayan İslami sayaç uygulaması.</div>
   </div>
 </section>
@@ -457,10 +449,6 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 <script>
 
 
-const SURUM = 'v13'; // Yeni sürüm çıktığında burayı v13, v14 vb. yapın
-const KEY = 'hatim_takip_' + SURUM;
-const SON_YEDEK_KEY = 'hatim_takip_son_yedek'; // Sabit yedek anahtarı
-
 const today=()=>new Date().toLocaleDateString('en-CA');
 const nowStamp=()=>{
     const d=new Date();
@@ -470,7 +458,7 @@ const nowStamp=()=>{
 const dateLabel=()=>new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 
 const initial=()=>({
-  goal:300, font:"'Scheherazade New', serif", activeId:null,
+  font:"'Scheherazade New', serif", activeId:null,
   tema: "yesil", koyuTema: false, sayButonKonum: "orta",
   sayacSesi: true, sayacTitresim: true, hedefSes: true, ekranAcik: false,
  
@@ -497,32 +485,37 @@ lastNotifDate: null,
  history:{}, totalSayim:0
 });
 
+
+const SURUM = 'v14'; // Her güncellemede bunu v15, v16 yapın
+const KEY = 'hatim_takip_' + SURUM;
+const ESKI_SURUM_KEY = 'hatim_takip_v13'; // Bir önceki sürümün anahtarı (manuel güncelleyin)
+const SON_YEDEK_KEY = 'hatim_takip_son_yedek';
+
 let data;
 try {
     let saved = localStorage.getItem(KEY);
     
-    // Eğer yeni sürümde henüz veri yoksa, sabit yedekten geri yükle
+    // 1. Yeni sürümde veri yoksa, önce bir önceki sürüme bak
+    if (!saved && ESKI_SURUM_KEY) {
+        const eskiVeri = localStorage.getItem(ESKI_SURUM_KEY);
+        if (eskiVeri) {
+            saved = eskiVeri;
+            localStorage.setItem(KEY, saved);
+            console.log(`${ESKI_SURUM_KEY} verisi ${SURUM} sürümüne aktarıldı.`);
+        }
+    }
+
+    // 2. Hala veri yoksa gizli son yedeğe bak
     if (!saved) {
         const sonYedek = localStorage.getItem(SON_YEDEK_KEY);
         if (sonYedek) {
             saved = sonYedek;
-            localStorage.setItem(KEY, saved); // Yeni sürüme kopyala
-            console.log(`Yeni sürüm (${SURUM}) algılandı. Veriler son yedekten geri yüklendi.`);
+            localStorage.setItem(KEY, saved);
+            console.log(`Gizli yedekten veri geri yüklendi.`);
         }
     }
-
-    // Veriyi yükle
-    if(saved) { data = JSON.parse(saved); } else { data = initial(); }
-    
-    // ... (Mevcut if(data.tema === undefined) kontrolleriniz aynen kalacak) ...
-
-} catch(e) { 
-    data = initial(); 
-}
-
 // --- VERİ YÜKLEME ---
-try {
-    let saved = localStorage.getItem(KEY);
+
     if(saved) { data = JSON.parse(saved); } else { data = initial(); }
     if(!data.sablonlar) data.sablonlar = initial().sablonlar;
     if(!data.sayaclar) data.sayaclar = [];
@@ -547,10 +540,14 @@ let ozetModu = false, arapcaModu = false;
 
 function save(){
     const veriStr = JSON.stringify(data);
-    localStorage.setItem(KEY, veriStr);           // Aktif sürüme kaydet
-    localStorage.setItem(SON_YEDEK_KEY, veriStr); // Gizli sabit yedeğe de kaydet
+    localStorage.setItem(KEY, veriStr);
+    localStorage.setItem(SON_YEDEK_KEY, veriStr);
+    // Bir sonraki sürüme geçişte kolaylık olsun diye mevcut sürüm anahtarını da güncelle
+    localStorage.setItem('hatim_takip_v' + SURUM.replace('v',''), veriStr); 
     render();
-}function active(){return data.sayaclar.find(x=>x.id===data.activeId)}
+}
+//}
+function active(){return data.sayaclar.find(x=>x.id===data.activeId)}
 
 function record(id, adet){
     const d=today();
@@ -634,8 +631,10 @@ function applyTheme() {
     document.querySelector('meta[name="theme-color"]').setAttribute('content', bg);
 }
 
+
 function render(){
  applyTheme();
+ document.getElementById('appVersion').textContent = SURUM;
  checkDailyAutoIncrease();
  document.getElementById('todayLabel').textContent=dateLabel();
  
@@ -740,8 +739,13 @@ document.getElementById('hatirlaticiSaat').value = data.hatirlaticiSaat || "21:0
    document.getElementById('arabicDisplay').style.fontFamily = data.font;
    document.getElementById('chkGunlukArtir').checked = a.otomatikArtis || false;
    document.getElementById('activeSonKayit').textContent = "Son Kayıt: " + (a.sonKayit || "-");
-   document.getElementById('activeSonIslem').textContent = "Son İşlem: " + (a.sonIslem || "-");
- }
+const sonIslemEl = document.getElementById('activeSonIslem');
+if (a.sonIslem && a.sonIslem !== '-') {
+    sonIslemEl.textContent = "Son İşlem: " + a.sonIslem;
+    sonIslemEl.style.display = 'block';
+} else {
+    sonIslemEl.style.display = 'none';
+} }
 
  if(!arapcaModu) {
      document.getElementById('btnFontAzalt').disabled = true;
@@ -1089,7 +1093,6 @@ document.getElementById('saveZikir').onclick=()=>{
   save(); 
 };
 
-document.getElementById('saveGoal').onclick=()=>{ data.goal=Math.max(1,Number(document.getElementById('dailyGoal').value)||300); save(); };
 document.getElementById('exportData').onclick=()=>{
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -1116,7 +1119,6 @@ document.getElementById('importFile').onchange = (e) => {
                 if(!data.sayaclar) data.sayaclar = [];
                 if(data.totalSayim === undefined) data.totalSayim = 0;
                 if(data.history === undefined) data.history = {};
-                if(data.goal === undefined) data.goal = 300;
                 if(data.font === undefined) data.font = "'Scheherazade New', serif";
 
                 save();
