@@ -147,7 +147,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .zrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .zrow:last-child{border:0;padding-bottom:0}
 
-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#171b22f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--panel);backdrop-filter:blur(18px);border-top:1px solid var(--panel);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .navinner{display:flex;width:100%;max-width:560px;justify-content:space-around}
 .navbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600}
 .navbtn span{font-size:18px}
@@ -350,6 +350,21 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
     </div>
   </div>
 
+<div class="card">
+  <div class="ztitle" style="margin-bottom: 8px;">Günlük Hatırlatıcı</div>
+  <div class="setting-row">
+    <span>Hatırlatıcıyı Aç</span>
+    <label class="switch"><input type="checkbox" id="chkHatirlatici"><span class="slider-sw"></span></label>
+  </div>
+  <div class="setting-row" style="border-bottom: none;">
+    <span>Saat</span>
+    <input class="field" id="hatirlaticiSaat" type="time" value="21:00" style="width: 120px; margin: 0; padding: 8px;">
+  </div>
+  <button class="secondary" id="btnNotifIzin" style="width: 100%; padding: 10px; margin-top: 8px; font-size: 13px;">Bildirim İzni Ver</button>
+  <div class="smallmuted" style="margin-top: 8px; font-size: 11px;">Not: Web tarayıcısı kapalıyken bildirim gönderilemez. Uygulama arka planda açık olmalıdır.</div>
+</div>
+
+
   <div class="card">
     <div class="ztitle" style="margin-bottom: 8px;">Yedekle / Yükle</div>
     <div class="actions">
@@ -365,12 +380,60 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
     <div class="smallmuted">Reklamsız, ücretsiz, veri toplamayan İslami sayaç uygulaması.</div>
   </div>
 </section>
+
+<!-- 5. HESAPLAMA SEKME -->
+<section id="hesapla" class="view">
+  <div class="sectionhead" style="margin-top:0;">
+    <h2>Hesapla</h2>
+  </div>
+
+  <div class="card">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <label class="label">Hatim</label>
+        <select class="field" id="hesapHatim" style="margin-bottom: 0; padding: 12px;">
+          <option value="İhlası Şerif">İhlası Şerif</option>
+          <option value="Yasini Şerif">Yasini Şerif</option>
+          <option value="Ayetül Kürsi">Ayetül Kürsi</option>
+          <option value="Tevhid">Tevhid</option>
+          <option value="Salatı Münciye">Salatı Münciye</option>
+          <option value="Salatı Nariye">Salatı Nariye</option>
+          <option value="Vallahü Ğalibun">Vallahü Ğalibun</option>
+          <option value="İstiğfar">İstiğfar</option>
+          <option value="Diğer">Diğer</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">Okunacak Adet</label>
+        <input class="field" id="hesapAdet" type="number" min="1" value="100" style="margin-bottom: 0; padding: 12px;">
+      </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+      <div>
+        <label class="label">Kişi Sayısı</label>
+        <input class="field" id="hesapKisi" type="number" min="1" value="1" style="margin-bottom: 0; padding: 12px;">
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button class="primary" id="btnHesapla" style="width: 100%; padding: 13px; font-size: 16px;">Hesapla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sonuç Alanı -->
+  <div class="card" id="hesapSonucCard" style="display: none; text-align: center; border-color: var(--gold);">
+    <div class="ztitle">Dağıtım Sonucu</div>
+    <div style="font-size: 16px; font-weight: bold; color: var(--white); margin: 15px 0; line-height: 1.5; white-space: pre-wrap;" id="hesapSonucDeger"></div>
+  </div>
+</section>
+
 </div>
 
 <nav id="bottomNav"><div class="navinner">
 <button class="navbtn active" data-tab="home"><span>⌂</span>Sayaçlar</button>
 <button class="navbtn" data-tab="list"><span>☷</span>Hazır Tanımlar</button>
 <button class="navbtn" data-tab="history"><span>▥</span>İstatistik</button>
+<button class="navbtn" data-tab="hesapla"><span>🧮</span>Hesapla</button>
 <button class="navbtn" data-tab="settings"><span>⚙</span>Ayarlar</button>
 </div></nav>
 
@@ -392,7 +455,12 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 </div></div>
 
 <script>
-const KEY='hatim_takip_v11';
+
+
+const SURUM = 'v13'; // Yeni sürüm çıktığında burayı v13, v14 vb. yapın
+const KEY = 'hatim_takip_' + SURUM;
+const SON_YEDEK_KEY = 'hatim_takip_son_yedek'; // Sabit yedek anahtarı
+
 const today=()=>new Date().toLocaleDateString('en-CA');
 const nowStamp=()=>{
     const d=new Date();
@@ -418,11 +486,41 @@ const initial=()=>({
    {id:'t9',name:'Cünnetül Esma',arabic:'لبِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ❁  فَرْدٌ حَيٌّ قَيُّومٌ حَكَمٌ عَدْلٌ قُدُّوسٌ ❁( عَنَتِ الْوُجُوهِ لِلْحَىُّ الْقَيُّومِ )❁ ( نَجِّنِى مِنَالْقَوْمِ الظَّالِمِينَ',target:19,period:11},
    {id:'t10',name:'Diğer',arabic:'',target:100,period:0}
  ],
- sayaclar:[], 
+ sayaclar:[],
+ 
+// initial() içine eklenecekler:
+hatirlaticiAktif: false, 
+hatirlaticiSaat: "21:00",
+lastNotifDate: null,
+
+ 
  history:{}, totalSayim:0
 });
 
 let data;
+try {
+    let saved = localStorage.getItem(KEY);
+    
+    // Eğer yeni sürümde henüz veri yoksa, sabit yedekten geri yükle
+    if (!saved) {
+        const sonYedek = localStorage.getItem(SON_YEDEK_KEY);
+        if (sonYedek) {
+            saved = sonYedek;
+            localStorage.setItem(KEY, saved); // Yeni sürüme kopyala
+            console.log(`Yeni sürüm (${SURUM}) algılandı. Veriler son yedekten geri yüklendi.`);
+        }
+    }
+
+    // Veriyi yükle
+    if(saved) { data = JSON.parse(saved); } else { data = initial(); }
+    
+    // ... (Mevcut if(data.tema === undefined) kontrolleriniz aynen kalacak) ...
+
+} catch(e) { 
+    data = initial(); 
+}
+
+// --- VERİ YÜKLEME ---
 try {
     let saved = localStorage.getItem(KEY);
     if(saved) { data = JSON.parse(saved); } else { data = initial(); }
@@ -435,14 +533,24 @@ try {
     if(data.sayacTitresim === undefined) data.sayacTitresim = true;
     if(data.hedefSes === undefined) data.hedefSes = true;
     if(data.ekranAcik === undefined) data.ekranAcik = false;
-} catch(e) { data = initial(); }
+    if(data.hatirlaticiAktif === undefined) data.hatirlaticiAktif = false;
+    if(data.hatirlaticiSaat === undefined) data.hatirlaticiSaat = "21:00";
+    if(data.lastNotifDate === undefined) data.lastNotifDate = null;
+
+} catch(e) { 
+    data = initial(); 
+}
 
 let previousCount=null, editingId=null, isSablonEditing=false;
 let arapcaFontBoyut = 55;
 let ozetModu = false, arapcaModu = false;
 
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function active(){return data.sayaclar.find(x=>x.id===data.activeId)}
+function save(){
+    const veriStr = JSON.stringify(data);
+    localStorage.setItem(KEY, veriStr);           // Aktif sürüme kaydet
+    localStorage.setItem(SON_YEDEK_KEY, veriStr); // Gizli sabit yedeğe de kaydet
+    render();
+}function active(){return data.sayaclar.find(x=>x.id===data.activeId)}
 
 function record(id, adet){
     const d=today();
@@ -610,6 +718,9 @@ function render(){
  document.getElementById('chkSayacTitresim').checked = data.sayacTitresim;
  document.getElementById('chkHedefSes').checked = data.hedefSes;
  document.getElementById('chkEkranAcik').checked = data.ekranAcik;
+ // render() içine eklenecekler:
+document.getElementById('chkHatirlatici').checked = data.hatirlaticiAktif;
+document.getElementById('hatirlaticiSaat').value = data.hatirlaticiSaat || "21:00";
 
  const a = active();
  if(a) {
@@ -685,7 +796,7 @@ function go(tab){
       nav.style.display = 'none'; 
   } else { 
       nav.style.display = 'flex'; 
-      nav.style.backgroundColor = 'var(--panel)';
+      //nav.style.backgroundColor = 'var(--panel)';
   }
 }
 
@@ -863,6 +974,38 @@ document.getElementById('chkSayacTitresim').onchange = (e) => { data.sayacTitres
 document.getElementById('chkHedefSes').onchange = (e) => { data.hedefSes = e.target.checked; save(); };
 document.getElementById('chkEkranAcik').onchange = (e) => { data.ekranAcik = e.target.checked; save(); };
 
+// Hatırlatıcı Switch
+document.getElementById('chkHatirlatici').onchange = (e) => {
+    data.hatirlaticiAktif = e.target.checked;
+    if(data.hatirlaticiAktif && Notification.permission !== 'granted') {
+        Notification.requestPermission();
+    }
+    save();
+};
+
+// Hatırlatıcı Saat
+document.getElementById('hatirlaticiSaat').onchange = (e) => {
+    data.hatirlaticiSaat = e.target.value;
+    save();
+};
+
+// Bildirim İzni Butonu
+document.getElementById('btnNotifIzin').onclick = () => {
+    if (!("Notification" in window)) {
+        alert("Tarayıcınız bildirimleri desteklemiyor.");
+        return;
+    }
+    Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+            alert("Bildirim izni verildi!");
+        } else {
+            alert("Bildirim izni reddedildi. Tarayıcı ayarlarından izin vermelisiniz.");
+        }
+    });
+};
+
+
+
 document.getElementById('btnToggleArapca').onclick = () => {
     arapcaModu = !arapcaModu;
     const btnArapca = document.getElementById('btnToggleArapca');
@@ -990,8 +1133,199 @@ document.getElementById('importFile').onchange = (e) => {
     reader.readAsText(file);
 };
 
+// --- HESAPLAMA MOTORU VE SABİT ADETLER ---
+const hatimTurleri = {
+    "İhlası Şerif": 100,
+    "Yasini Şerif": 41,
+    "Ayetül Kürsi": 313,
+    "Tevhid": 70000,
+    "Salatı Münciye": 1000,
+    "Salatı Nariye": 4444,
+    "Vallahü Ğalibun": 1461,
+    "İstiğfar": 1001,
+    "Diğer": -1
+};
+
+// Seçim değiştiğinde adet kutusunu otomatik doldur ve kilitle
+document.getElementById('hesapHatim').onchange = (e) => {
+    const secim = e.target.value;
+    const adetInput = document.getElementById('hesapAdet');
+    
+    if (hatimTurleri[secim] !== -1) {
+        adetInput.value = hatimTurleri[secim];
+        adetInput.disabled = true; // Sabitse elle değiştirilemez
+        adetInput.style.opacity = '0.6';
+    } else {
+        adetInput.disabled = false; // Diğer ise elle girilebilir
+        adetInput.style.opacity = '1';
+        adetInput.value = 100; // Varsayılan
+    }
+};
+
+// Kotlin'deki hesaplaDagitim fonksiyonunun JavaScript çevirisi
+document.getElementById('btnHesapla').onclick = () => {
+    const hatimTuru = document.getElementById('hesapHatim').value;
+    const adet = parseInt(document.getElementById('hesapAdet').value) || 0;
+    const kisi = parseInt(document.getElementById('hesapKisi').value) || 0;
+
+    if (adet <= 0 || kisi <= 0) {
+        alert("Lütfen geçerli sayılar girin.");
+        return;
+    }
+
+    let sonuc = "";
+
+    if (hatimTuru === "İhlası Şerif") {
+        if (kisi > 33) {
+            sonuc = "Herkes 3 okur";
+        } else {
+            const bolum = Math.floor(adet / kisi);
+            const kalan = adet % kisi;
+            if (kalan === 0) {
+                sonuc = `${kisi} kişi ${bolum} okur`;
+            } else {
+                const azOkuyanKisi = kisi - kalan;
+                const cokOkuyanKisi = kalan;
+                const azOkunacak = bolum;
+                const cokOkunacak = bolum + 1;
+                if (azOkuyanKisi < cokOkuyanKisi) {
+                    sonuc = `${azOkuyanKisi} kişi ${azOkunacak} okur,\n diğerleri ${cokOkunacak} okur.`;
+                } else {
+                    sonuc = `${cokOkuyanKisi} kişi ${cokOkunacak} okur,\n diğerleri ${azOkunacak} okur.`;
+                }
+            }
+        }
+    } else if (hatimTuru === "Tevhid") {
+        const minRequired = kisi * 100;
+        let hatimSayisi = 1;
+        let total = adet;
+
+        if (adet < minRequired) {
+            hatimSayisi = Math.ceil(minRequired / adet);
+            total = hatimSayisi * adet;
+        }
+
+        const base = Math.floor(total / kisi / 100) * 100;
+        const remainder = total - (base * kisi);
+        const extraPeople = Math.floor(remainder / 100);
+        const normalPeople = kisi - extraPeople;
+        const prefix = hatimSayisi > 1 ? `${hatimSayisi} Hatim için; ` : "";
+
+        if (extraPeople === 0) {
+            sonuc = `${prefix}${kisi} kişi ${base} okur.`;
+        } else if (normalPeople === 0) {
+            sonuc = `${prefix}${kisi} kişi ${base + 100} okur.`;
+        } else {
+            if (normalPeople < extraPeople) {
+                sonuc = `${prefix}${normalPeople} kişi ${base} okur,\n diğerleri ${base + 100} okur.`;
+            } else {
+                sonuc = `${prefix}${extraPeople} kişi ${base + 100} okur,\n diğerleri ${base} okur.`;
+            }
+        }
+    } else if (hatimTuru === "Vallahü Ğalibun") {
+        const minPerPerson = 100;
+        const extra61 = 61;
+        const minRequired = (kisi - 1) * minPerPerson + extra61;
+        let hatimSayisi = 1;
+        let total = adet;
+
+        if (adet < minRequired) {
+            hatimSayisi = Math.ceil(minRequired / adet);
+            total = hatimSayisi * adet;
+        }
+
+        const num61People = Math.min(kisi, hatimSayisi);
+        const total61 = num61People * 61;
+        const baseAmount = total - total61;
+        const basePerPerson = Math.floor(baseAmount / kisi / 100) * 100;
+        const remainder100 = baseAmount - (basePerPerson * kisi);
+        const extra100People = Math.floor(remainder100 / 100);
+        const normal100People = kisi - extra100People;
+
+        const prefix = hatimSayisi > 1 ? `${hatimSayisi} Hatim için; ` : "";
+
+        let groups = [];
+        if (num61People > 0) groups.push([num61People, basePerPerson + 61]);
+        if (normal100People - num61People > 0) groups.push([normal100People - num61People, basePerPerson]);
+        if (extra100People > 0) groups.push([extra100People, basePerPerson + 100]);
+
+        groups.sort((a, b) => a[0] - b[0]); // Kişi sayısına göre sırala
+
+        if (groups.length === 1) {
+            sonuc = `${prefix}${groups[0][0]} kişi ${groups[0][1]} okur.`;
+        } else {
+            sonuc = prefix;
+            for (let i = 0; i < groups.length - 1; i++) {
+                sonuc += `${groups[i][0]} kişi ${groups[i][1]} okur, `;
+            }
+            sonuc += `\n diğerleri ${groups[groups.length - 1][1]} okur.`;
+        }
+    } else {
+        // Diğer tüm seçenekler (Yasini Şerif, Salatı Münciye, Diğer vb.)
+        let hatimSayisi = 1;
+        let total = adet;
+
+        if (adet < kisi) {
+            hatimSayisi = Math.ceil(kisi / adet);
+            total = hatimSayisi * adet;
+        }
+
+        const bolum = Math.floor(total / kisi);
+        const kalan = total % kisi;
+        const prefix = hatimSayisi > 1 ? `${hatimSayisi} Hatim için; ` : "";
+
+        if (kalan === 0) {
+            sonuc = `${prefix}${kisi} kişi ${bolum} okur.`;
+        } else {
+            const azOkuyanKisi = kisi - kalan;
+            const cokOkuyanKisi = kalan;
+            const azOkunacak = bolum;
+            const cokOkunacak = bolum + 1;
+
+            if (azOkuyanKisi < cokOkuyanKisi) {
+                sonuc = `${prefix}${azOkuyanKisi} kişi ${azOkunacak} okur,\n diğerleri ${cokOkunacak} okur.`;
+            } else {
+                sonuc = `${prefix}${cokOkuyanKisi} kişi ${cokOkunacak} okur,\n diğerleri ${azOkunacak} okur.`;
+            }
+        }
+    }
+
+    // Sonucu ekrana yazdır
+    document.getElementById('hesapSonucDeger').innerHTML = sonuc;
+    document.getElementById('hesapSonucCard').style.display = 'block';
+};
+
+// Sayfa ilk açıldığında varsayılan olarak İhlası Şerif seçili olduğu için adeti sabitle
+document.getElementById('hesapHatim').dispatchEvent(new Event('change'));
+
+
+
 document.getElementById('bottomNav').style.display = 'flex';
 render();
+
+// Her 30 saniyede bir saati kontrol et
+setInterval(() => {
+    if (!data.hatirlaticiAktif) return;
+    if (!("Notification" in window) || Notification.permission !== 'granted') return;
+
+    const suan = new Date();
+    const suanStr = `${String(suan.getHours()).padStart(2, '0')}:${String(suan.getMinutes()).padStart(2, '0')}`;
+    const bugun = today();
+
+    // Eğer saat eşleşiyorsa ve bugün henüz bildirim atılmadıysa
+    if (suanStr === data.hatirlaticiSaat && data.lastNotifDate !== bugun) {
+        new Notification("Hatim Takip", {
+            body: "Günlük zikir ve hatim vaktiniz geldi! Okumalarınızı unutmayın. 🤲",
+            icon: "icon-192.png", // Varsa ikon yolunuz
+            tag: "hatim-hatirlatici"
+        });
+        
+        data.lastNotifDate = bugun;
+        localStorage.setItem(KEY, JSON.stringify(data)); // save() yerine direkt kaydediyoruz ki UI'ı gereksiz yormasın
+    }
+}, 30000); // 30.000 ms = 30 saniye
+
+
 </script>
 </body>
 </html>
