@@ -486,37 +486,26 @@ lastNotifDate: null,
 });
 
 
-const SURUM = 'v14'; // Her güncellemede bunu v15, v16 yapın
-const KEY = 'hatim_takip_' + SURUM;
-const ESKI_SURUM_KEY = 'hatim_takip_v13'; // Bir önceki sürümün anahtarı (manuel güncelleyin)
-const SON_YEDEK_KEY = 'hatim_takip_son_yedek';
+const SURUM = 'v16'; // Sadece görüntüleme için, veri kaydıyla ilgisi yok
+const MASTER_KEY = 'hatim_takip_master';
+const YEDEK_KEY = 'hatim_takip_yedek';
 
 let data;
 try {
-    let saved = localStorage.getItem(KEY);
+    let saved = localStorage.getItem(MASTER_KEY);
     
-    // 1. Yeni sürümde veri yoksa, önce bir önceki sürüme bak
-    if (!saved && ESKI_SURUM_KEY) {
-        const eskiVeri = localStorage.getItem(ESKI_SURUM_KEY);
-        if (eskiVeri) {
-            saved = eskiVeri;
-            localStorage.setItem(KEY, saved);
-            console.log(`${ESKI_SURUM_KEY} verisi ${SURUM} sürümüne aktarıldı.`);
-        }
-    }
-
-    // 2. Hala veri yoksa gizli son yedeğe bak
+    // Eğer master yoksa gizli yedeğe bak
     if (!saved) {
-        const sonYedek = localStorage.getItem(SON_YEDEK_KEY);
-        if (sonYedek) {
-            saved = sonYedek;
-            localStorage.setItem(KEY, saved);
-            console.log(`Gizli yedekten veri geri yüklendi.`);
+        const yedek = localStorage.getItem(YEDEK_KEY);
+        if (yedek) {
+            saved = yedek;
+            localStorage.setItem(MASTER_KEY, saved);
+            console.log("Master bulunamadı, gizli yedekten geri yüklendi.");
         }
     }
-// --- VERİ YÜKLEME ---
 
     if(saved) { data = JSON.parse(saved); } else { data = initial(); }
+    
     if(!data.sablonlar) data.sablonlar = initial().sablonlar;
     if(!data.sayaclar) data.sayaclar = [];
     if(data.tema === undefined) data.tema = "yesil";
@@ -534,19 +523,20 @@ try {
     data = initial(); 
 }
 
+
+
 let previousCount=null, editingId=null, isSablonEditing=false;
 let arapcaFontBoyut = 55;
 let ozetModu = false, arapcaModu = false;
 
 function save(){
     const veriStr = JSON.stringify(data);
-    localStorage.setItem(KEY, veriStr);
-    localStorage.setItem(SON_YEDEK_KEY, veriStr);
-    // Bir sonraki sürüme geçişte kolaylık olsun diye mevcut sürüm anahtarını da güncelle
-    localStorage.setItem('hatim_takip_v' + SURUM.replace('v',''), veriStr); 
+    localStorage.setItem(MASTER_KEY, veriStr); // Ana veri
+    localStorage.setItem(YEDEK_KEY, veriStr);  // Her zaman güncel yedek
     render();
 }
-//}
+
+
 function active(){return data.sayaclar.find(x=>x.id===data.activeId)}
 
 function record(id, adet){
@@ -1323,7 +1313,9 @@ setInterval(() => {
         });
         
         data.lastNotifDate = bugun;
-        localStorage.setItem(KEY, JSON.stringify(data)); // save() yerine direkt kaydediyoruz ki UI'ı gereksiz yormasın
+		const veriStr = JSON.stringify(data);
+		localStorage.setItem(MASTER_KEY, veriStr);
+		localStorage.setItem(YEDEK_KEY, veriStr);
     }
 }, 30000); // 30.000 ms = 30 saniye
 
