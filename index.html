@@ -33,7 +33,6 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .zname{color:var(--gold);font-size:22px;font-weight:650;margin:4px}
 .countrow{display:flex;justify-content:center;align-items:baseline;gap:5px;margin:5px 0}
 .count{font-size:52px;font-weight:750;letter-spacing:-2px;color:var(--gold)}
- ```[cite: 1]
 .birikmis{font-size:24px;color:var(--red);font-weight:700}
 .counter{
     width: 100%; 
@@ -250,9 +249,7 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 
     <div class="zname" id="activeName" style="cursor: pointer;" title="İsmi düzenlemek için tıkla">Salatı Münciye    ✎</div>
     
-    <div id="arabicWrapper" style="display: none; margin: 20px 0; width: 100%; text-align: center;">
-        <div id="arabicDisplay"></div>
-    </div>
+ 
     
     <div class="countrow">
       <span class="count" id="activeCount">0</span>
@@ -297,6 +294,10 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
             <button class="secondary" id="btnNiyet" style="flex:1; font-size:12px; padding:8px 4px;">Niyet</button>
         </div>
 	</div>
+
+   <div id="arabicWrapper" style="display: none; margin: 20px 0; width: 100%; text-align: center;">
+        <div id="arabicDisplay"></div>
+    </div>
 
     <div class="timestamps">
       <div class="ts-kayit" id="activeSonKayit">Son Kayıt: -</div>
@@ -497,12 +498,14 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
     Hesapla
   </button>
   
+  <button class="navbtn" data-tab="list"><span>☷</span>Hazır Tanımlar</button>
+
+  
   <button class="navbtn" data-tab="settings">
     <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
     Ayarlar
   </button>
   
-<button class="navbtn" data-tab="list"><span>☷</span>Hazır Tanımlar</button>
 
 </div></nav>
  
@@ -1203,13 +1206,13 @@ document.getElementById('btnToggleArapca').onclick = () => {
 
 document.getElementById('btnFontArttir').onclick = () => {
     if (arapcaFontBoyut < 120) { 
-        arapcaFontBoyut += 10;
+        arapcaFontBoyut += 3;
         document.getElementById('arabicDisplay').style.fontSize = arapcaFontBoyut + 'px';
     }
 };
 document.getElementById('btnFontAzalt').onclick = () => {
     if (arapcaFontBoyut > 30) { 
-        arapcaFontBoyut -= 10;
+        arapcaFontBoyut -= 3;
         document.getElementById('arabicDisplay').style.fontSize = arapcaFontBoyut + 'px';
     }
 };
@@ -1263,6 +1266,7 @@ document.getElementById('importDataBtn').onclick = () => {
     document.getElementById('importFile').click();
 };
 
+
 document.getElementById('importFile').onchange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1270,28 +1274,101 @@ document.getElementById('importFile').onchange = (e) => {
     const reader = new FileReader();
     reader.onload = (event) => {
         try {
-            const importedData = JSON.parse(event.target.result);
-            if (importedData && (importedData.sablonlar || importedData.sayaclar)) {
-                data = importedData;
-                if(!data.sablonlar) data.sablonlar = initial().sablonlar;
-                if(!data.sayaclar) data.sayaclar = [];
-                if(data.totalSayim === undefined) data.totalSayim = 0;
-                if(data.history === undefined) data.history = {};
-                if(data.font === undefined) data.font = "'Scheherazade New', serif";
-
+            let hamVeri = JSON.parse(event.target.result);
+            
+            // Web yedeği kontrolü
+            if (hamVeri.sayaclar && hamVeri.sayaclar.length > 0 && hamVeri.sayaclar[0].name !== undefined) {
+                data = hamVeri;
                 save();
-                alert('Yedek başarıyla yüklendi!');
-            } else {
-                alert('Geçersiz yedek dosyası! Lütfen uygulamadan alınmış bir .json dosyası seçin.');
+                go('home');
+                alert('Web yedeği başarıyla yüklendi!');
+                return;
             }
+
+            // APK yedeği kontrolü
+            if (hamVeri.sayaclar && hamVeri.sayaclar.length > 0 && hamVeri.sayaclar[0].ad !== undefined) {
+                let yeniData = initial();
+                yeniData.sayaclar = [];
+                yeniData.history = {};
+                yeniData.totalSayim = 0;
+
+                // Sayaçları dönüştür
+                hamVeri.sayaclar.forEach((apkSayac, index) => {
+                    let yeniWebId = 'z_apk_' + index + '_' + Date.now();
+                    yeniData.sayaclar.push({
+                        id: yeniWebId,
+                        name: apkSayac.ad || "İsimsiz Zikir",
+                        arabic: apkSayac.arapca || "",
+                        target: Number(apkSayac.hedef) || 1,
+                        period: Number(apkSayac.periyot) || 0,
+                        count: Number(apkSayac.mevcut) || 0,
+                        hatim: Number(apkSayac.tamamlanan) || 0,
+                        birikmis: Number(apkSayac.birikmisArtis) || 0,
+                        lastDate: today(),
+                        lastHatimDate: null,
+                        sonKayit: apkSayac.sonKayitTarihi || '-',
+                        sonIslem: '-',
+                        niyet: apkSayac.hatimTanimi || '',
+                        otomatikArtis: Boolean(apkSayac.otomatikArtis)
+                    });
+                });
+
+                         // İstatistikleri dönüştür (Yedekteki sayaç sırasına göre eşleştir)
+                if (hamVeri.istatistikler && Array.isArray(hamVeri.istatistikler)) {
+                    // 1. Yedekteki tüm istatistiklerdeki benzersiz sayacId'leri bul ve sırala
+                    let benzersizIdler = [...new Set(hamVeri.istatistikler.map(ist => ist.sayacId))].sort((a, b) => a - b);
+                    
+                    // 2. Bu ID'leri, yedekteki sayaçların sırasına göre eşleştir
+                    // (Örn: En küçük ID 1. sayaca, sonraki 2. sayaca...)
+                    let idSiraHaritasi = {};
+                    benzersizIdler.forEach((id, index) => {
+                        idSiraHaritasi[id] = index; 
+                    });
+
+                    // 3. İstatistikleri bu haritaya göre yeni Web verisine yaz
+                    hamVeri.istatistikler.forEach(ist => {
+                        let tarih = ist.tarih; 
+                        
+                        // Tarih formatını düzelt
+                        if (tarih && tarih.includes('.')) {
+                            let p = tarih.split('.');
+                            tarih = `${p[2]}-${p[1]}-${p[0]}`;
+                        }
+
+                        let apkId = ist.sayacId;
+                        let sayacIndex = idSiraHaritasi[apkId]; 
+                        
+                        if (tarih && sayacIndex !== undefined && yeniData.sayaclar[sayacIndex]) {
+                            let webSayacId = yeniData.sayaclar[sayacIndex].id;
+                            
+                            if (!yeniData.history[tarih]) yeniData.history[tarih] = {};
+                            if (!yeniData.history[tarih][webSayacId]) yeniData.history[tarih][webSayacId] = 0;
+                            
+                            let miktar = Number(ist.adet) || 1;
+                            yeniData.history[tarih][webSayacId] += miktar;
+                            yeniData.totalSayim += miktar;
+                        }
+                    });
+                }
+                data = yeniData;
+                save();
+                go('home');
+                alert('Harika! APK verileriniz Web\'e aktarıldı.');
+            } else {
+                alert('Geçersiz yedek dosyası!');
+            }
+
         } catch (err) {
-            alert('Dosya okunurken bir hata oluştu.');
-            console.error(err);
+            console.error("Yükleme hatası detayı:", err);
+            alert('Dosya okunurken bir hata oluştu. Konsolu kontrol edin.');
         }
-        e.target.value = '';
+        e.target.value = ''; 
     };
     reader.readAsText(file);
 };
+
+
+
 
 // --- HESAPLAMA MOTORU VE SABİT ADETLER ---
 const hatimTurleri = {
