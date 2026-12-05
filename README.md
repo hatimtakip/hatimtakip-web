@@ -1,4 +1,5 @@
 # hatimtakip-web
 Hatim Takip Web Sürümü
-İstatistik sayfasın Sil butonu eklendi
+Apk ile web yedekleri birbirine aktarılable yapıldı
 Say ekranında Sıfırla butonu eklendi
+İstatistik sayfasın Sil butonu eklendi
