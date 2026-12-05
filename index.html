@@ -12,7 +12,6 @@
 :root { 
     /* Varsayılan değerler (JS ile güncellenecek) */
     --bg: #111318; --panel: #1d222b; --panel2: #252c36; 
-    //--gold: #d9b96c; --gold-text: #211d13; 
     --gold: #1d4ed8; --gold-text: #211d13; 
     
 	--muted: #a4aab5; --line: #343b47; --white: #f5f5f2; 
@@ -33,16 +32,15 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .center{text-align:center;padding:14px 0 10px}
 .zname{color:var(--gold);font-size:22px;font-weight:650;margin:4px}
 .countrow{display:flex;justify-content:center;align-items:baseline;gap:5px;margin:5px 0}
-/* .count{font-size:52px;font-weight:750;letter-spacing:-2px}  //say ekranı numaraları */
 .count{font-size:52px;font-weight:750;letter-spacing:-2px;color:var(--gold)}
-// ```[cite: 1]
+ ```[cite: 1]
 .birikmis{font-size:24px;color:var(--red);font-weight:700}
 .counter{
     width: 100%; 
     height: 110px;   
     border-radius: 24px; 
     margin: 16px 0;
-    border: 2px var(--gold);//solid #a98e50; 
+    border: 2px var(--gold); 
 	background: var(--gold);
 	color: var(--gold-text); 
     display: flex; 
@@ -81,8 +79,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 }
 .sayac-card:active { transform: scale(0.99); }
 .index-badge {
-    background: var(--gold); // #1b5e20;
-    color: var(--gold-text); //#ffffff;
+    background: var(--gold); 
+    color: var(--gold-text); 
     font-weight: 700;
     font-size: 14px;
     width: 28px;
@@ -193,9 +191,37 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .chip { background: var(--panel2); border: 1px solid var(--line); color: var(--white); border-radius: 16px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
 .chip.active { background: var(--gold); color: var(--gold-text); border-color: var(--gold); font-weight: bold; }
+
+/* Ara Hatırlatma Toast */
+#toastBildirim {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--gold);
+    color: var(--gold-text);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: all 0.4s ease;
+    z-index: 1000;
+    pointer-events: none;
+}
+#toastBildirim.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+
 </style>
+
+
 </head>
 <body>
+<div id="toastBildirim">Ara Hatırlatmaya Ulaşıldı</div>
 <div class="app">
 <header><div><div class="brand">Hatim Takip</div><div class="sub" id="todayLabel">Günlük ibadet takibin</div></div><button class="moon" id="quickThemeBtn" aria-label="Tema">☾</button></header>
 
@@ -222,8 +248,8 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
         <button class="secondary" id="btnFontArttir" style="flex: 1; padding: 8px 4px; font-weight: bold; font-size: 13px;">A+</button>
     </div>
 
-<div class="zname" id="activeName" style="cursor: pointer;" title="İsmi düzenlemek için tıkla">Salatı Münciye ✎</div>    <div id="activeNiyet" style="font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px; margin-bottom: 12px; display: none;"></div>
-	
+    <div class="zname" id="activeName" style="cursor: pointer;" title="İsmi düzenlemek için tıkla">Salatı Münciye    ✎</div>
+    
     <div id="arabicWrapper" style="display: none; margin: 20px 0; width: 100%; text-align: center;">
         <div id="arabicDisplay"></div>
     </div>
@@ -234,11 +260,18 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
       <span class="birikmis" id="activeBirikmis"></span>
     </div>
 
-
     <div style="display: flex; gap: 10px; align-items: stretch; margin: 16px 0;">
         <button class="counter" id="countButton" aria-label="Zikir say" style="margin: 0; flex: 1;"><span class="finger">◎</span><strong>SAY</strong></button>
     </div>
-    <div class="hint">Hatim Sayısı: <span id="activeHatimCount">0</span></div>
+    
+    <!-- Niyet Bilgisi (SAY'ın hemen altında, başlangıçta gizli) -->
+    <div id="activeNiyet" style="font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 12px; display: none;"></div>
+    
+    <!-- Hatim ve Ara Hatırlatma Bilgisi -->
+    <div class="hint" style="margin-bottom: 20px;">
+        Hatim Sayısı: <span id="activeHatimCount"style="font-size:12px;">0</span> &nbsp;|&nbsp; 
+        Ara Hatırlatma: <span id="activePeriodInfo">Kapalı</span>
+    </div>
     
     <div id="detayButonlari" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 14px;">
 	
@@ -252,17 +285,17 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
         <button class="secondary" id="btnHedef" style="font-size:12px; padding:8px 4px;">Hedef</button>
         <button class="secondary" id="btnPeriyot" style="font-size:12px; padding:8px 4px;">Ara Hatırlatma</button>
 
-   <!-- 3. Satır -->
+        <!-- 3. Satır -->
         <button class="secondary" id="btnArapca" style="font-size:12px; padding:8px 4px;">Arapça Düzenle</button>    
         <label class="secondary" style="display:flex; align-items:center; justify-content:center; gap:4px; font-size:11px; padding:8px 4px; margin:0;">
             <input type="checkbox" id="chkGunlukArtir"> Günlük Artır
         </label>
         <button class="secondary" id="btnArtislar" style="font-size:12px; padding:8px 4px;">Artışlar</button>
 
-<!-- 4. Satır (Niyet Ortalanmış) -->
+        <!-- 4. Satır (Niyet Ortalanmış) -->
         <div style="grid-column: 2 / 3; display: flex;">
-        <button class="secondary" id="btnNiyet" style="flex:1; font-size:12px; padding:8px 4px;center;">Niyet</button>
-		</div>
+            <button class="secondary" id="btnNiyet" style="flex:1; font-size:12px; padding:8px 4px;">Niyet</button>
+        </div>
 	</div>
 
     <div class="timestamps">
@@ -349,7 +382,11 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
       <span>Hedefe Ulaşınca Ses</span>
       <label class="switch"><input type="checkbox" id="chkHedefSes"><span class="slider-sw"></span></label>
     </div>
-    <div class="setting-row">
+	    <div class="setting-row">
+      <span>Ara Hatırlatma Sesi</span>
+      <label class="switch"><input type="checkbox" id="chkAraHatirlatmaSes"><span class="slider-sw"></span></label>
+    </div>
+	<div class="setting-row">
       <span>Ekran Açık Kalsın</span>
       <label class="switch"><input type="checkbox" id="chkEkranAcik"><span class="slider-sw"></span></label>
     </div>
@@ -381,7 +418,7 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 
   <div class="card">
     <div class="ztitle">Hakkında</div>
-    <div class="smallmuted">Versiyon: <span id="appVersion">1.1.0</span> (Web)</div>
+    <div class="smallmuted">Versiyon: <span id="appVersion">v16</span> (Web)</div>
     <div class="smallmuted">Reklamsız, ücretsiz, veri toplamayan İslami sayaç uygulaması.</div>
   </div>
 </section>
@@ -433,7 +470,7 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 </section>
 
 </div>
-
+ <!--   eski butonlar 
 <nav id="bottomNav"><div class="navinner">
 <button class="navbtn active" data-tab="home"><span>⌂</span>Sayaçlar</button>
 <button class="navbtn" data-tab="list"><span>☷</span>Hazır Tanımlar</button>
@@ -441,11 +478,39 @@ input:checked + .slider-sw:before { transform: translateX(20px); }
 <button class="navbtn" data-tab="hesapla"><span>🧮</span>Hesapla</button>
 <button class="navbtn" data-tab="settings"><span>⚙</span>Ayarlar</button>
 </div></nav>
+ -->
+ 
+ 
+ <nav id="bottomNav"><div class="navinner">
+  <button class="navbtn active" data-tab="home">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></span>
+    Sayaçlar
+  </button>
+  
+  <button class="navbtn" data-tab="history">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+    İstatistik
+  </button>
+  
+  <button class="navbtn" data-tab="hesapla">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+    Hesapla
+  </button>
+  
+  <button class="navbtn" data-tab="settings">
+    <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
+    Ayarlar
+  </button>
+  
+<button class="navbtn" data-tab="list"><span>☷</span>Hazır Tanımlar</button>
+
+</div></nav>
+ 
 
 <div class="modal" id="addModal"><div class="sheet">
 <h3 id="modalTitle">Yeni Tanım</h3>
 
-<label class="label" id="hazirTanimLabel">Hazır Türler</label>
+<label class="label" id="hazirTanimLabel">Hazır Tanımlar</label>
 <select class="field" id="hazirTanimSelect" style="margin-bottom: 12px;">
   <option value="-1">-- Özel Sayaç (Diğer) --</option>
 </select>
@@ -490,6 +555,7 @@ const initial=()=>({
  sayaclar:[],
  
 // initial() içine eklenecekler:
+
 hatirlaticiAktif: true, 
 hatirlaticiSaat: "22:30",
 lastNotifDate: null,
@@ -505,23 +571,50 @@ const YEDEK_KEY = 'hatim_takip_yedek';
 
 let data;
 try {
+    // 1. Aşama: Ana veri (master) okunur
     let saved = localStorage.getItem(MASTER_KEY);
     
-    // Eğer master yoksa gizli yedeğe bak
+    // 2. Aşama: Ana veri yoksa gizli cache'e (yedek) bakılır (Safari hatası için sessiz kurtarma)
     if (!saved) {
-        const yedek = localStorage.getItem(YEDEK_KEY);
-        if (yedek) {
-            saved = yedek;
-            localStorage.setItem(MASTER_KEY, saved);
-            console.log("Master bulunamadı, gizli yedekten geri yüklendi.");
+        saved = localStorage.getItem(YEDEK_KEY);
+        if (saved) console.log("Ana veri boş, gizli cache'den kurtarıldı.");
+    }
+
+    // 3. Aşama: Hala yoksa, genel yedeğe bakılır ve kullanıcıya sorulur
+    if (!saved) {
+        const genelYedek = localStorage.getItem('hatim_takip_backup');
+        if (genelYedek) {
+            // Yedeğin tarihini bulmak için geçici olarak okuyoruz
+            let yedekData = null;
+            try { yedekData = JSON.parse(genelYedek); } catch(e) {}
+            
+            const yedekTarihi = yedekData && yedekData.sonYedekTarihi ? yedekData.sonYedekTarihi : "Bilinmeyen Tarih";
+            
+            // Kullanıcıya sor
+            const onay = confirm(`Sistemde ${yedekTarihi} tarihli bir yedek bulundu.\n\nBu yedeği geri yüklemek istiyor musunuz?\n(İptal derseniz boş bir sayfa ile başlarsınız)`);
+            
+            if (onay) {
+                saved = genelYedek;
+                localStorage.setItem(MASTER_KEY, saved); // Ana veriye kopyala
+                localStorage.setItem(YEDEK_KEY, saved);   // Cache'e kopyala
+                console.log("Kullanıcı onayı ile genel yedek geri yüklendi.");
+            }
         }
     }
 
-    if(saved) { data = JSON.parse(saved); } else { data = initial(); }
+
+    // Veriyi yükle veya sıfırdan başlat
+    if(saved) { 
+        data = JSON.parse(saved); 
+    } else { 
+        data = initial(); 
+    }
     
+    // Varsayılan değer kontrolleri
     if(!data.sablonlar) data.sablonlar = initial().sablonlar;
     if(!data.sayaclar) data.sayaclar = [];
     if(data.tema === undefined) data.tema = "yesil";
+	if(data.araHatirlatmaSes === undefined) data.araHatirlatmaSes = true;
     if(data.koyuTema === undefined) data.koyuTema = false;
     if(data.sayButonKonum === undefined) data.sayButonKonum = "orta";
     if(data.sayacSesi === undefined) data.sayacSesi = true;
@@ -533,6 +626,7 @@ try {
     if(data.lastNotifDate === undefined) data.lastNotifDate = null;
 
 } catch(e) { 
+    console.error("Veri yükleme hatası:", e);
     data = initial(); 
 }
 
@@ -543,9 +637,11 @@ let arapcaFontBoyut = 55;
 let ozetModu = false, arapcaModu = false;
 
 function save(){
+    data.sonYedekTarihi = nowStamp(); // YYYY-AA-GG SS:DD:SS formatında zaman damgası
     const veriStr = JSON.stringify(data);
-    localStorage.setItem(MASTER_KEY, veriStr); // Ana veri
-    localStorage.setItem(YEDEK_KEY, veriStr);  // Her zaman güncel yedek
+    localStorage.setItem(MASTER_KEY, veriStr);           // Ana veri
+    localStorage.setItem(YEDEK_KEY, veriStr);            // Gizli cache (sessiz kurtarma için)
+    localStorage.setItem('hatim_takip_backup', veriStr); // Genel yedek (sorarak kurtarma için)
     render();
 }
 
@@ -572,8 +668,12 @@ function checkDailyAutoIncrease(){
         }
         if (x.lastDate !== bugun) { x.lastDate = bugun; degisti = true; }
     });
-    if(degisti) localStorage.setItem(KEY,JSON.stringify(data));
-}
+if(degisti) {
+    const veriStr = JSON.stringify(data);
+    localStorage.setItem(MASTER_KEY, veriStr);
+    localStorage.setItem(YEDEK_KEY, veriStr);
+    localStorage.setItem('hatim_takip_backup', veriStr);
+}}
 
 function getSayacStatus(x) {
     const bugun = today();
@@ -722,13 +822,17 @@ function render(){
  document.getElementById('chkSayacTitresim').checked = data.sayacTitresim;
  document.getElementById('chkHedefSes').checked = data.hedefSes;
  document.getElementById('chkEkranAcik').checked = data.ekranAcik;
+ document.getElementById('chkAraHatirlatmaSes').checked = data.araHatirlatmaSes;
+
  // render() içine eklenecekler:
 document.getElementById('chkHatirlatici').checked = data.hatirlaticiAktif;
-document.getElementById('hatirlaticiSaat').value = data.hatirlaticiSaat || "21:00";
+document.getElementById('hatirlaticiSaat').value = data.hatirlaticiSaat || "22:30";
+
 
  const a = active();
  if(a) {
    document.getElementById('activeName').textContent = a.name+ " ✎";
+   
    const niyetDiv = document.getElementById('activeNiyet');
    if(a.niyet && a.niyet.trim() !== '') {
        niyetDiv.textContent = "Niyet: " + a.niyet;
@@ -740,10 +844,12 @@ document.getElementById('hatirlaticiSaat').value = data.hatirlaticiSaat || "21:0
    document.getElementById('activeTarget').textContent = "/ " + a.target;
    document.getElementById('activeBirikmis').textContent = a.birikmis > 0 ? `(${a.birikmis})` : "";
    document.getElementById('activeHatimCount').textContent = a.hatim;
+   document.getElementById('activePeriodInfo').textContent = a.period > 0 ? a.period : "Kapalı";
    document.getElementById('arabicDisplay').textContent = a.arabic || "";
    document.getElementById('arabicDisplay').style.fontFamily = data.font;
    document.getElementById('chkGunlukArtir').checked = a.otomatikArtis || false;
    document.getElementById('activeSonKayit').textContent = "Son Kayıt: " + (a.sonKayit || "-");
+
 const sonIslemEl = document.getElementById('activeSonIslem');
 if (a.sonIslem && a.sonIslem !== '-') {
     sonIslemEl.textContent = "Son İşlem: " + a.sonIslem;
@@ -761,6 +867,42 @@ if (a.sonIslem && a.sonIslem !== '-') {
 }
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function bipSesiCal() {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime); // 880Hz (La notası)
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.1); // Kısa bir düşüş
+        
+        gain.gain.setValueAtTime(0.5, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+    } catch (e) {
+        console.error("Ses çalınamadı:", e);
+    }
+}
+
+function toastGoster() {
+    const toast = document.getElementById('toastBildirim');
+    if (!toast) return; // Eğer HTML'de div yoksa hata verme, sessizce çık
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 4000);
+}
+
+
 
 function addCount(id){
   let x=data.sayaclar.find(z=>z.id===id);
@@ -789,12 +931,19 @@ function addCount(id){
     if(navigator.vibrate) navigator.vibrate([200,100,200]);
     alert(`Tebrikler! Hedefe ulaştınız. ${x.name} (${x.target})`);
   }
+
+  // --- ARA HATIRLATMA KONTROLÜ ---
   if(x.period > 0 && x.count > 0 && x.count % x.period === 0){
-    if(navigator.vibrate) navigator.vibrate(100);
+    if(data.sayacTitresim && navigator.vibrate) navigator.vibrate(100);
+    if(data.araHatirlatmaSes) bipSesiCal();
+    toastGoster();
   }
+  // --------------------------------
+
   record(id, 1);
   save();
 }
+
 
 function go(tab){
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===tab));
@@ -982,6 +1131,10 @@ document.getElementById('chkSayacSesi').onchange = (e) => { data.sayacSesi = e.t
 document.getElementById('chkSayacTitresim').onchange = (e) => { data.sayacTitresim = e.target.checked; save(); };
 document.getElementById('chkHedefSes').onchange = (e) => { data.hedefSes = e.target.checked; save(); };
 document.getElementById('chkEkranAcik').onchange = (e) => { data.ekranAcik = e.target.checked; save(); };
+
+
+// İŞTE BURAYA EKLENECEK:
+document.getElementById('chkAraHatirlatmaSes').onchange = (e) => { data.araHatirlatmaSes = e.target.checked; save(); };
 
 // Hatırlatıcı Switch
 document.getElementById('chkHatirlatici').onchange = (e) => {
@@ -1328,11 +1481,61 @@ setInterval(() => {
         });
         
         data.lastNotifDate = bugun;
+		
+        // Ekranı yenilemeden, sessizce 3 anahtara da kaydet
+
 		const veriStr = JSON.stringify(data);
 		localStorage.setItem(MASTER_KEY, veriStr);
 		localStorage.setItem(YEDEK_KEY, veriStr);
+		localStorage.setItem('hatim_takip_backup', veriStr);
+
     }
-}, 30000); // 30.000 ms = 30 saniye
+}, 60000); // 60.000 ms = 60 saniye
+
+// --- SAYFA KAPANIRKEN SON DURUMU OTOMATİK YEDEKLE ---
+window.addEventListener('pagehide', () => {
+    if (typeof data !== 'undefined') {
+        try {
+            const veriStr = JSON.stringify(data);
+            localStorage.setItem(MASTER_KEY, veriStr);
+            localStorage.setItem(YEDEK_KEY, veriStr);
+            localStorage.setItem('hatim_takip_backup', veriStr);
+        } catch (e) {
+            console.error("Çıkışta yedekleme hatası:", e);
+        }
+    }
+});
+
+
+// --- iOS Safari arka plan / ön plan geçiş hatası için ---
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        try {
+            // 1. Önce ekrandaki mevcut (son) veriyi hafızaya kaydet (yarım kalan işlemler kaybolmasın)
+            if (data && data.sayaclar) {
+                const mevcutVeriStr = JSON.stringify(data);
+                localStorage.setItem(MASTER_KEY, mevcutVeriStr);
+                localStorage.setItem(YEDEK_KEY, mevcutVeriStr);
+                localStorage.setItem('hatim_takip_backup', mevcutVeriStr);
+            }
+
+            // 2. Şimdi hafızadaki güncel veriyi oku ve ekranı tazele
+            let kayitliVeri = localStorage.getItem(MASTER_KEY) || localStorage.getItem(YEDEK_KEY);
+            if (kayitliVeri) {
+                const yeniData = JSON.parse(kayitliVeri);
+                // Eğer ekran boşsa veya veri eksikse, hafızadan yükle
+                if (!data || !data.sayaclar || data.sayaclar.length === 0) {
+                    data = yeniData;
+                    render();
+                    console.log("Safari: Boş ekran hafızadan kurtarıldı.");
+                }
+            }
+        } catch (e) {
+            console.error("Görünürlük değişiminde hata:", e);
+        }
+    }
+});
+
 
 // İstatistikleri Sıfırla
 document.getElementById('btnIstatistikSil').onclick = () => {
